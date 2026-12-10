@@ -56,7 +56,7 @@ function catalog() {
         const link = add(nav, "a", "");
         link.href = `#${lesson.id}`;
         add(link, "span", `${++number}. ${lesson.title}`);
-        lessonLinks.set(lesson, {link, status: add(link, "small", "")});
+        lessonLinks.set(lesson, {link, number, status: add(link, "small", "")});
       }
     }
   }
@@ -69,10 +69,65 @@ function catalog() {
   }
 }
 
+const contents = byId("contents");
+const lessonTitle = byId("lesson-title");
+const lessonPager = byId("lesson-pager");
+const profileMenu = byId("profile-menu");
+byId("catalog").addEventListener("click", event => {
+  const link = event.target.closest("a");
+  if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  contents.open = false;
+  if (link.hash === location.hash) lessonTitle.focus();
+});
+
+contents.addEventListener("toggle", () => {
+  if (!contents.open) return;
+  const nav = byId("catalog");
+  const active = nav.querySelector('[aria-current="true"]');
+  if (!active) return;
+  const row = active.getBoundingClientRect();
+  const panel = nav.getBoundingClientRect();
+  if (row.top < panel.top || row.bottom > panel.bottom) {
+    nav.scrollTop += row.top - panel.top - (panel.height - row.height) / 2;
+  }
+});
+document.addEventListener("click", event => {
+  for (const menu of [contents, profileMenu]) {
+    if (menu.open && !menu.contains(event.target)) menu.open = false;
+  }
+});
+for (const menu of [contents, profileMenu]) {
+  menu.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || !menu.open) return;
+    menu.open = false;
+    menu.querySelector("summary").focus();
+  });
+}
+
+function updateLessonPager() {
+  const lessons = [...lessonLinks.keys()];
+  const index = lessons.indexOf(current);
+  const available = lesson => Object.hasOwn(model.labs, lesson.id);
+  const previous = lessons.slice(0, index).findLast(available);
+  const next = lessons.slice(index + 1).find(available);
+  for (const [id, lesson] of [["previous-lesson", previous], ["next-lesson", next]]) {
+    const link = byId(id);
+    link.hidden = !lesson;
+    if (lesson) {
+      link.href = `#${lesson.id}`;
+      link.querySelector("strong").textContent = lesson.title;
+    }
+  }
+  lessonPager.hidden = !previous && !next;
+}
+
 function report(record) {
   const list = byId("results");
+  const results = record?.results ?? [];
+  const passed = results.filter(item => item.passed).length;
+  byId("result-summary").textContent = results.length ? `Зачтено ${passed} из ${results.length} критериев` : "";
   list.replaceChildren();
-  for (const item of record?.results ?? []) {
+  for (const item of results) {
     const row = add(list, "li", `${item.passed ? "✓" : "×"} ${item.label}${item.hint ? " — " + item.hint : ""}`);
     row.className = item.passed ? "passed" : "failed";
   }
@@ -101,8 +156,10 @@ function answerFields(lab, saved) {
 function render() {
   localStorage.setItem(lastLessonKey(), current.id);
   catalog();
+  byId("lesson-number").textContent = `Практическая ${lessonLinks.get(current).number}`;
   byId("meta").textContent = `${current.hours} ак. ч.  /  ${state(current)}`;
-  byId("lesson-title").textContent = current.title;
+  lessonTitle.textContent = current.title;
+  updateLessonPager();
   const lab = model.labs[current.id];
   byId("workspace").hidden = !lab;
   byId("editor-form").hidden = !lab?.editor;
@@ -215,6 +272,8 @@ async function openProfile(name, lessonId = location.hash.slice(1)) {
   current = findLesson(lessonId, localStorage.getItem(lastLessonKey()));
   history.replaceState(null, "", `#${current.id}`);
   profileInput.value = name;
+  byId("profile-label").textContent = name;
+  profileMenu.open = false;
   if (!classroomMode) localStorage.setItem("op01-profile", name);
   render();
 }
@@ -245,7 +304,8 @@ function syncLesson() {
   if (next.id !== current.id) {
     current = next;
     render();
-    if (matchMedia("(min-width: 721px)").matches) window.scrollTo(0, 0);
+    lessonTitle.focus({preventScroll: true});
+    window.scrollTo(0, 0);
   }
 }
 
@@ -325,6 +385,7 @@ byId("profile-form").onsubmit = async event => {
   try {
     const name = profileInput.value.trim();
     await openProfile(name, name === profile ? current.id : "");
+    byId("profile-label").focus();
     errorLine.textContent = "";
   } catch (error) {
     errorLine.textContent = error.message;
@@ -439,7 +500,7 @@ try {
     else signedOut();
   } else {
     await openProfile(localStorage.getItem("op01-profile") || "Ученик");
-    byId("profile-form").hidden = false;
+    profileMenu.hidden = false;
     byId("teacher-link").hidden = false;
     byId("tasks-link").hidden = false;
     byId("practice").hidden = false;

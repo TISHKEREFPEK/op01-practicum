@@ -40,8 +40,7 @@ function render() {
     "Результаты появятся после первого действия в учебной машине или сохранения черновика.";
 }
 
-function fillPicker(select, choices) {
-  const selected = select.value;
+function fillPicker(select, choices, selected = select.value) {
   select.length = 1;
   for (const [value, label] of choices) element(select, "option", label).value = value;
   if (choices.some(([value]) => value === selected)) select.value = selected;
@@ -63,7 +62,8 @@ async function load() {
     if (!response.ok) throw Error();
     summary = await response.json();
     fillPicker(picker, summary.profiles.map(({name}) => [name, name]));
-    fillPicker(workPicker, summary.lessons.map(({id, title}) => [id, title]));
+    const work = new URL(location.href).searchParams.get("work") ?? "";
+    fillPicker(workPicker, summary.lessons.map(({id, title}) => [id, title]), work);
     render();
   } catch {
     status.textContent = "Не удалось загрузить результаты. Нажмите «Обновить».";
@@ -73,7 +73,13 @@ async function load() {
 }
 
 picker.onchange = render;
-workPicker.onchange = render;
+workPicker.onchange = () => {
+  const url = new URL(location.href);
+  if (workPicker.value) url.searchParams.set("work", workPicker.value);
+  else url.searchParams.delete("work");
+  history.replaceState(null, "", url);
+  render();
+};
 statusPicker.onchange = render;
 byId("refresh").onclick = load;
 addEventListener("pageshow", event => { if (event.persisted) load(); });

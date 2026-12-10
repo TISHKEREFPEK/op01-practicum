@@ -5,9 +5,9 @@
 <title>Практикум ОП01</title>
 <link rel="stylesheet" href="/style.css">
 <header>
-  <strong>Практикум ОП01</strong>
+  <a class="masthead" href="/" aria-label="ОП.01 — к занятиям">Практикум <span>ОП.01</span></a>
   <div class="header-actions">
-    <form id="profile-form" hidden><label for="profile">Учебный профиль</label><input id="profile" maxlength="48" required><button>Открыть</button></form>
+    <details id="profile-menu" hidden><summary id="profile-label">Учебный профиль</summary><form id="profile-form"><label for="profile">Имя профиля</label><input id="profile" maxlength="48" required><button>Открыть</button></form></details>
     <div id="session-controls" class="actions" hidden><span id="session-name"></span><button id="logout" type="button">Выйти</button></div>
     <a id="teacher-link" class="header-link" href="/progress" hidden>Сводка преподавателя</a>
     <a id="tasks-link" class="header-link" href="/tasks" hidden>Редактор заданий</a>
@@ -22,11 +22,16 @@
   </form>
 </section>
 <main id="practice" hidden>
-  <aside><div class="practice-navigation"><h2>Содержание</h2><p id="total"></p><nav id="catalog" aria-label="Практические занятия"></nav></div></aside>
+  <div class="lesson-toolbar">
+    <div class="lesson-line"><span id="lesson-number"></span><span id="meta"></span></div>
+    <details class="contents" id="contents">
+      <summary>Содержание курса</summary>
+      <div class="contents-sheet"><p id="total"></p><nav id="catalog" aria-label="Практические занятия"></nav></div>
+    </details>
+  </div>
   <section id="lesson" aria-labelledby="lesson-title">
-    <p id="meta"></p><h1 id="lesson-title"></h1>
-    <p id="availability"></p>
-    <details id="steps-panel" open><summary>Что нужно сделать</summary><ol id="steps"></ol></details>
+    <div class="lesson-heading"><h1 id="lesson-title" tabindex="-1"></h1><p id="availability"></p></div>
+    <details id="steps-panel" open><summary>Порядок работы</summary><ol id="steps"></ol></details>
     <div id="workspace" hidden>
       <form id="wizard-form" hidden>
         <p id="wizard-step"></p>
@@ -35,9 +40,9 @@
         <div class="actions"><button id="wizard-apply" disabled>Продолжить</button><span id="wizard-status" role="status"></span></div>
       </form>
       <div class="terminal">
-        <h2>Учебная машина</h2>
+        <h2>Терминал учебной машины</h2>
         <pre id="output" tabindex="0" role="log">Введите help, чтобы увидеть команды.</pre>
-        <form id="command-form"><label for="command">student@lab$</label><input id="command" aria-label="Команда" maxlength="160" autocomplete="off" spellcheck="false"><button>Выполнить</button></form>
+        <form id="command-form"><label for="command">student@lab$</label><input id="command" aria-label="Команда" placeholder="Введите команду" maxlength="160" autocomplete="off" spellcheck="false"><button>Выполнить</button></form>
       </div>
       <form id="editor-form" hidden>
         <h2 id="editor-path"></h2>
@@ -49,10 +54,15 @@
         <p id="answer-prompt"></p>
         <div class="fields" id="answer-fields"></div>
         <div class="actions"><button type="submit">Проверить работу</button><button type="button" id="draft">Сохранить черновик</button><span role="status" id="save-status"></span></div>
+        <p id="result-summary"></p>
         <ul id="results" aria-live="polite"></ul>
       </form>
     </div>
   </section>
+  <nav id="lesson-pager" aria-label="Переход между доступными работами" hidden>
+    <a id="previous-lesson" hidden><span>Предыдущая работа</span><strong></strong></a>
+    <a id="next-lesson" hidden><span>Следующая работа</span><strong></strong></a>
+  </nav>
 </main>
 <p id="error" role="alert"></p>
 <script type="module" src="/app.js"></script>

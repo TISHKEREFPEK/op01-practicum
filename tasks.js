@@ -7,6 +7,7 @@ const status = byId("task-status");
 const saveStatus = byId("task-save-status");
 const openTask = byId("open-task");
 const exportTask = byId("export-task");
+const taskResults = byId("task-results");
 let catalogue, active;
 let dirty = false;
 let busy = false;
@@ -47,7 +48,7 @@ function setDirty(value) {
   if (dirty) addEventListener("beforeunload", unsaved);
   else removeEventListener("beforeunload", unsaved);
   const saved = active.revision > 0 && !dirty;
-  exportTask.hidden = openTask.hidden = !saved;
+  exportTask.hidden = openTask.hidden = taskResults.hidden = !saved;
 }
 
 function setBusy(value) {
@@ -122,6 +123,7 @@ function showTask(entry, changed = false) {
   byId("add-question").disabled = task.questions.length >= 10;
   byId("copy-task").hidden = revision === 0;
   openTask.href = `/#${task.id}`;
+  taskResults.href = "/progress?" + new URLSearchParams({work: task.id});
   openTask.target = "_blank";
   openTask.rel = "noopener";
   setDirty(changed);

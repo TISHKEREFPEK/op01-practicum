@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent
 RUNTIME_URL = "https://www.python.org/ftp/python/3.14.9/python-3.14.9-embed-amd64.zip"
 RUNTIME_SHA256 = "3c01d7cfc666f746a6f064f60fb2156ab0ec464d3d738ab796371a46a9bb24a2"
 SOURCE_FILES = (
-    "Start.cmd", "README.md", "course.json", "index.html", "app.js", "style.css",
+    "Start.cmd", "README.md", "HANDOFF.md", "course.json", "index.html", "app.js", "style.css",
     "progress.html", "progress.js", "tasks.html", "tasks.js", "server.py", "storage.py", "reports.py", "classroom.py", "roster.py",
     "requirements-postgres.txt", "migrate_progress.py", "Caddyfile.example", "example-task.json",
     "labs.py", "custom_tasks.py", "linux_sim.py", "system_labs.py", "archive_labs.py", "installer_lab.py", "bash_lab.py",
@@ -21,7 +21,7 @@ START_TEXT = """Практикум ОП01 для Windows x64
 
 1. Распакуйте весь архив в папку, в которую можете записывать файлы.
 2. Дважды щёлкните Start.cmd. В браузере откроется практикум.
-3. Укажите имя учебного профиля. Слева выберите практическую работу.
+3. Укажите имя учебного профиля. Раскройте «Содержание курса» и выберите практическую работу.
 4. Для проверки результатов откройте «Сводка преподавателя».
 5. После занятия закройте окно Start.cmd. При следующем запуске
    откройте тот же учебный профиль.

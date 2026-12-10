@@ -4,10 +4,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Сводка преподавателя · Практикум ОП01</title>
 <link rel="stylesheet" href="/style.css">
-<header><strong>Практикум ОП01</strong><div class="header-actions"><a class="header-link" href="/tasks">Редактор заданий</a><a class="header-link" href="/">К занятиям</a></div></header>
+<header><a class="masthead" href="/" aria-label="ОП.01 — к занятиям">Практикум <span>ОП.01</span></a><div class="header-actions"><a class="header-link" href="/tasks">Редактор заданий</a><a class="header-link" href="/">К занятиям</a></div></header>
 <main class="teacher-view">
-  <h1>Сводка преподавателя</h1>
-  <div class="actions">
+  <div class="page-heading"><h1>Сводка преподавателя</h1><a class="header-link" href="/progress.csv" download>Скачать CSV</a></div>
+  <div class="actions" aria-label="Фильтры результатов">
     <label>Профиль <select id="name"><option value="">Все профили</option></select></label>
     <label>Работа <select id="work"><option value="">Все работы</option></select></label>
     <label>Статус
@@ -19,7 +19,6 @@
       </select>
     </label>
     <button id="refresh" type="button">Обновить</button>
-    <a class="header-link" href="/progress.csv" download>Скачать полную сводку CSV</a>
   </div>
   <p id="summary-status" role="status">Загружаем результаты…</p>
   <div class="table-scroll">
